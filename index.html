@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hey You 🎬</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink: #ff6b9d;
+      --deep: #1a0a2e;
+      --purple: #7c3aed;
+      --gold: #fbbf24;
+      --cream: #fff8f0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: var(--deep);
+      color: var(--cream);
+      overflow-x: hidden;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ctext y='28' font-size='28'%3E🎬%3C/text%3E%3C/svg%3E"), auto;
+    }
+
+    /* ── STARS ── */
+    #stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      animation: twinkle var(--d, 3s) infinite alternate ease-in-out;
+    }
+    @keyframes twinkle { from { opacity: .2; transform: scale(1); } to { opacity: 1; transform: scale(1.4); } }
+
+    /* ── PAGES ── */
+    .page {
+      display: none;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+    .page.active { display: flex; }
+
+    /* ── FLOATING EMOJI RAIN ── */
+    .float-emoji {
+      position: fixed;
+      font-size: 1.8rem;
+      animation: fall linear infinite;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── GLOW CARD ── */
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,107,157,0.3);
+      border-radius: 24px;
+      padding: 2.5rem 3rem;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: 0 0 60px rgba(255,107,157,0.15), 0 0 120px rgba(124,58,237,0.1);
+      backdrop-filter: blur(12px);
+      animation: cardPop .6s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes cardPop {
+      from { opacity: 0; transform: scale(0.7) translateY(30px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ── TYPOGRAPHY ── */
+    .headline {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      background: linear-gradient(135deg, var(--pink), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: .8rem;
+    }
+    .sub {
+      font-size: 1.1rem;
+      opacity: .85;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-block;
+      padding: .85rem 2rem;
+      border-radius: 50px;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      letter-spacing: .03em;
+    }
+    .btn:hover { transform: scale(1.07); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      box-shadow: 0 4px 30px rgba(255,107,157,0.5);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 40px rgba(255,107,157,0.7); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--cream);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* ── BIG EMOJI ── */
+    .big-emoji {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 1rem;
+      animation: bounce 1.5s infinite ease-in-out;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+
+    /* ── MOVIE SCROLL ── */
+    #genrePicker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .7rem;
+      justify-content: center;
+      margin: 1.2rem 0;
+    }
+    .genre-chip {
+      padding: .5rem 1.1rem;
+      border-radius: 50px;
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,107,157,0.4);
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      transition: all .2s;
+    }
+    .genre-chip:hover, .genre-chip.picked {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border-color: transparent;
+      transform: scale(1.08);
+    }
+
+    /* ── SNACK BUILDER ── */
+    #snackBox {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+    .snack-item {
+      font-size: 2rem;
+      cursor: pointer;
+      transition: transform .2s;
+      position: relative;
+    }
+    .snack-item:hover { transform: scale(1.3) rotate(10deg); }
+    .snack-item.chosen::after {
+      content: '✓';
+      position: absolute;
+      top: -4px; right: -4px;
+      font-size: .7rem;
+      background: var(--pink);
+      color: white;
+      border-radius: 50%;
+      width: 16px; height: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: sans-serif;
+    }
+
+    /* ── PROGRESS BAR ── */
+    #progressBar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--pink), var(--gold));
+      transition: width .4s ease;
+      z-index: 100;
+    }
+
+    /* ── PAGE 4 – QUESTION ── */
+    #yesBtn {
+      font-size: 1.2rem;
+      padding: 1rem 2.5rem;
+      transition: font-size .3s, padding .3s, box-shadow .3s;
+    }
+    #noBtn {
+      font-size: 1rem;
+      padding: .75rem 1.8rem;
+      position: absolute;
+      transition: top .1s, left .1s;
+    }
+    #btnArea {
+      position: relative;
+      height: 180px;
+      width: 100%;
+      margin-top: 1.5rem;
+    }
+    #noText {
+      position: absolute;
+      bottom: 6px;
+      width: 100%;
+      font-size: .75rem;
+      opacity: .5;
+    }
+
+    /* ── PAGE 5 – FINAL ── */
+    .confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+    .confetti-piece {
+      position: absolute;
+      width: 10px; height: 10px;
+      opacity: 0;
+      animation: confettiFall 2.5s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── HEARTS FLOAT ── */
+    .heart-float {
+      position: fixed;
+      font-size: 2rem;
+      animation: heartRise 3s ease-out forwards;
+      pointer-events: none;
+      z-index: 60;
+    }
+    @keyframes heartRise {
+      0%   { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-200px) scale(.4); }
+    }
+
+    /* ── TOOLTIP ── */
+    .tooltip {
+      font-size: .75rem;
+      opacity: .55;
+      margin-top: .4rem;
+    }
+
+    /* ── TIMER PILL ── */
+    #timer {
+      background: rgba(255,107,157,0.2);
+      border: 1px solid var(--pink);
+      border-radius: 50px;
+      padding: .3rem .9rem;
+      font-size: .85rem;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+    #timer span { color: var(--gold); font-weight: 700; }
+
+    /* responsive */
+    @media(max-width: 480px) {
+      .card { padding: 1.8rem 1.4rem; }
+      #btnArea { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- progress bar -->
+<div id="progressBar" style="width:0%"></div>
+
+<!-- star field -->
+<div id="stars"></div>
+
+<!-- floating emojis -->
+<div id="floaters"></div>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 1 – KNOCK KNOCK INTRO
+══════════════════════════════════════════ -->
+<section class="page active" id="page1">
+  <div class="card">
+    <span class="big-emoji" id="p1emoji">🎬</span>
+    <h1 class="headline">Pssst... hey you</h1>
+    <p class="sub">Before you scroll past this and go back to whatever you were doing —<br>
+      I have an <em>extremely important</em> proposal that requires your full attention. 👀</p>
+    <button class="btn btn-primary" onclick="go(2)">Okay, I'm listening 👂</button>
+    <p class="tooltip">( yes I know you're curious, just click it )</p>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 2 – GENRE PICK
+══════════════════════════════════════════ -->
+<section class="page" id="page2">
+  <div class="card">
+    <span class="big-emoji">🍿</span>
+    <h1 class="headline">Pick your poison</h1>
+    <p class="sub">What kind of movie energy are we on tonight, babe?<br>
+      (Choose as many as you want — you're allowed to be complicated 😏)</p>
+    <div id="genrePicker">
+      <div class="genre-chip" onclick="toggleChip(this)">🔥 Cartoon</div>
+      <div class="genre-chip" onclick="toggleChip(this)">💕 Romance</div>
+      <div class="genre-chip" onclick="toggleChip(this)">😂 Comedy</div>
+      <div class="genre-chip" onclick="toggleChip(this)">🚀 Sci-Fi</div>
+      <div class="genre-chip" onclick="toggleChip(this)">🔥 Action</div>
+      <div class="genre-chip" onclick="toggleChip(this)">🕵️ Thriller</div>
+      <div class="genre-chip" onclick="toggleChip(this)">✨ Fantasy</div>
+      <div class="genre-chip" onclick="toggleChip(this)">😈 Dark Comedy</div>
+    </div>
+    <button class="btn btn-primary" onclick="go(3)" style="margin-top:.5rem">Love it, next! →</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 – SNACK BUILDER
+══════════════════════════════════════════ -->
+<section class="page" id="page3">
+  <div class="card">
+    <span class="big-emoji">🛋️</span>
+    <h1 class="headline">Build our snack plate</h1>
+    <p class="sub">Virtual snacks still count. Tap everything you'd want if we were actually curled up together right now. 🥺</p>
+    <div id="snackBox">
+      <span class="snack-item" onclick="toggleSnack(this)" title="Popcorn">🍿</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Pizza">🍕</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Ice cream">🍦</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Chocolates">🍫</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Chips">🥔</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Strawberries">🍓</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Ramen">🍜</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Wine">🍷</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Boba">🧋</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Candy">🍬</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Hot cocoa">☕</span>
+      <span class="snack-item" onclick="toggleSnack(this)" title="Gummy bears">🐻</span>
+    </div>
+    <p id="snackSummary" class="tooltip" style="margin-bottom:1rem">tap to add to our plate!</p>
+    <button class="btn btn-primary" onclick="go(4)">Okay I'm ready for the big question 😳</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 4 – THE ASK
+══════════════════════════════════════════ -->
+<section class="page" id="page4">
+  <div class="card">
+    <div id="timer">⏳ No button has escaped: <span id="escCount">0</span> times</div>
+    <span class="big-emoji" id="askEmoji">🥺</span>
+    <h1 class="headline" id="askHeadline">Movie date with me?</h1>
+    <p class="sub" id="askSub">
+      Same time, different cities, same screen.<br>
+      We can even fight over the genre later 😤<br>
+      So... will you watch a movie with me?
+    </p>
+    <div id="btnArea">
+      <button class="btn btn-primary" id="yesBtn" onclick="sayYes()" style="position:absolute;left:50%;top:40px;transform:translateX(-50%)">
+        💖 Yes, obviously!
+      </button>
+      <button class="btn btn-secondary" id="noBtn" onmouseover="runAway()" ontouchstart="runAway()" style="top:100px;left:50%;transform:translateX(-50%)">
+        No 🙄
+      </button>
+      <p id="noText">( try clicking "No" — I dare you 😈 )</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     PAGE 5 – SHE SAID YES 🎉
+══════════════════════════════════════════ -->
+<section class="page" id="page5">
+  <div class="confetti-wrap" id="confettiWrap"></div>
+  <div class="card" style="animation-delay:.2s">
+    <span class="big-emoji" style="font-size:5rem;animation-duration:.8s">🥳</span>
+    <h1 class="headline">SHE SAID YES!!</h1>
+    <p class="sub">
+      Obviously you did, because you have impeccable taste. 😍<br>
+      Get comfy, text me when you're ready.<br>
+      <br>
+      <strong>It's a date. 🎬🍿💕</strong>
+    </p>
+    <div style="font-size:2.5rem;margin:1rem 0;letter-spacing:.3rem">🌙✨💌🎞️🥂</div>
+    <p style="font-size:.95rem;opacity:.7;line-height:1.8">
+      Miles apart but one screen together.<br>
+      That's our kind of magic. 💫
+    </p>
+    <button class="btn btn-primary" style="margin-top:1.5rem" onclick="boom()">
+      🎉 Make it rain confetti!
+    </button>
+  </div>
+</section>
+
+
+<script>
+  /* ── STAR FIELD ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 140; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+1.5).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
+    starsEl.appendChild(s);
+  }
+
+  /* ── FLOATING EMOJI RAIN ── */
+  const EMOJIS = ['🎬','🍿','💕','✨','🎞️','🌙','💌','🥂','🎭','❤️'];
+  const floaters = document.getElementById('floaters');
+  function spawnFloat() {
+    const el = document.createElement('div');
+    el.className = 'float-emoji';
+    el.textContent = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.animationDuration = (Math.random()*8+6) + 's';
+    el.style.animationDelay = (Math.random()*3) + 's';
+    el.style.fontSize = (Math.random()*1.5+1) + 'rem';
+    floaters.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+  setInterval(spawnFloat, 1200);
+
+  /* ── PROGRESS ── */
+  function updateProgress(p) {
+    document.getElementById('progressBar').style.width = p + '%';
+  }
+
+  /* ── PAGE NAVIGATION ── */
+  function go(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page'+n).classList.add('active');
+    window.scrollTo(0, 0);
+    const prog = [0, 0, 25, 50, 75, 100];
+    updateProgress(prog[n] || 0);
+    if (n === 4) resetNoBtn();
+    if (n === 5) { boom(); setTimeout(shootHearts, 400); }
+  }
+
+  /* ── GENRE CHIP TOGGLE ── */
+  function toggleChip(el) {
+    el.classList.toggle('picked');
+  }
+
+  /* ── SNACK TOGGLE ── */
+  const chosenSnacks = new Set();
+  function toggleSnack(el) {
+    const t = el.getAttribute('title');
+    el.classList.toggle('chosen');
+    if (chosenSnacks.has(t)) chosenSnacks.delete(t);
+    else chosenSnacks.add(t);
+    const s = document.getElementById('snackSummary');
+    s.textContent = chosenSnacks.size
+      ? '🛒 Our plate: ' + [...chosenSnacks].join(', ')
+      : 'tap to add to our plate!';
+  }
+
+  /* ── NO BUTTON LOGIC ── */
+  let noEscapes = 0;
+  let yesScale = 1;
+  const messages = [
+    ['🥺','Come on...','You know you want to'],
+    ['😭','Wait, no!','Give me another chance!'],
+    ['😤','Bold of you','...to try clicking that'],
+    ['🙈','It ran away!','Because it knows you want to say yes'],
+    ['💀','Okay rude','But I\'m not giving up'],
+    ['😈','Nice try','The No button has commitment issues'],
+    ['🤡','Really?','You chased a button. Twice.'],
+    ['😂','LOL stop','The button is faster than you'],
+    ['💅','Uh huh','Sure, pretend you don\'t want to'],
+    ['🥰','Admit it','You secretly want to say yes 😏'],
+  ];
+
+  function resetNoBtn() {
+    const nb = document.getElementById('noBtn');
+    nb.style.top = '100px';
+    nb.style.left = '50%';
+    nb.style.transform = 'translateX(-50%)';
+  }
+
+  function runAway() {
+    noEscapes++;
+    document.getElementById('escCount').textContent = noEscapes;
+
+    // grow yes button
+    yesScale = Math.min(yesScale + 0.18, 2.8);
+    const yb = document.getElementById('yesBtn');
+    yb.style.fontSize = (1.2 * yesScale) + 'rem';
+    yb.style.padding = (1 * yesScale) + 'rem ' + (2.5 * yesScale) + 'rem';
+    yb.style.boxShadow = `0 4px ${30*yesScale}px rgba(255,107,157,${Math.min(.5+noEscapes*.05,1)})`;
+
+    // move no button to random position
+    const area = document.getElementById('btnArea');
+    const nb   = document.getElementById('noBtn');
+    const aw = area.offsetWidth - 120;
+    const ah = area.offsetHeight - 50;
+    nb.style.transform = 'none';
+    nb.style.left = Math.random() * aw + 'px';
+    nb.style.top  = Math.max(0, Math.random() * ah) + 'px';
+
+    // update text
+    const m = messages[Math.min(noEscapes-1, messages.length-1)];
+    document.getElementById('askEmoji').textContent = m[0];
+    document.getElementById('askHeadline').textContent = m[1];
+    document.getElementById('askSub').textContent = m[2];
+
+    // shrink no button over time
+    if (noEscapes >= 5) {
+      nb.style.fontSize = Math.max(.6, 1 - (noEscapes-5)*.08) + 'rem';
+      nb.style.opacity  = Math.max(.3, 1 - (noEscapes-5)*.1);
+    }
+  }
+
+  /* ── SAY YES ── */
+  function sayYes() {
+    go(5);
+  }
+
+  /* ── CONFETTI ── */
+  const COLORS = ['#ff6b9d','#fbbf24','#7c3aed','#34d399','#f87171','#60a5fa','#fff'];
+  function boom() {
+    const wrap = document.getElementById('confettiWrap');
+    wrap.innerHTML = '';
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      const size = Math.random()*10+6;
+      c.style.cssText = `
+        width:${size}px;height:${size}px;
+        background:${COLORS[Math.floor(Math.random()*COLORS.length)]};
+        border-radius:${Math.random()>.5?'50%':'2px'};
+        left:${Math.random()*100}vw;
+        top:-20px;
+        animation-duration:${(Math.random()*1.5+1.5).toFixed(2)}s;
+        animation-delay:${(Math.random()*1).toFixed(2)}s;
+        transform:rotate(${Math.random()*360}deg);
+      `;
+      wrap.appendChild(c);
+    }
+  }
+
+  /* ── HEART RAIN ── */
+  function shootHearts() {
+    const hearts = ['❤️','💕','💖','💗','💓','💝','💞'];
+    for (let i = 0; i < 12; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'heart-float';
+        h.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        h.style.left = Math.random()*90 + 'vw';
+        h.style.bottom = '10vh';
+        h.style.animationDuration = (Math.random()*2+2) + 's';
+        document.body.appendChild(h);
+        h.addEventListener('animationend', () => h.remove());
+      }, i * 160);
+    }
+  }
+
+  /* periodic heart bursts on final page */
+  setInterval(() => {
+    if (document.getElementById('page5').classList.contains('active')) {
+      shootHearts();
+    }
+  }, 3500);
+</script>
+</body>
+</html>
